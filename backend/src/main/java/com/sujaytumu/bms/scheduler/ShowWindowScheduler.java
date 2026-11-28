@@ -232,8 +232,9 @@ public class ShowWindowScheduler {
                                          rows between unbounded preceding and current row) cum_end
                     from cm
                 ), pick as (
-                    select u.d, u.screen_id, u.lane, coalesce(u.forced, r.id) movie_id
+                    select u.d, u.screen_id, u.lane, coalesce(pin.movie_id, u.forced, r.id) movie_id
                     from ranked_units u
+                    left join screen_movie_pins pin on pin.screen_id = u.screen_id
                     left join ranked r on r.d = u.d
                          and ((u.ur - 0.5) / u.tot_units) * r.tot >= r.cum_end - r.wt
                          and ((u.ur - 0.5) / u.tot_units) * r.tot < r.cum_end

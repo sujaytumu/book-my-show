@@ -984,3 +984,5 @@ with f as (insert into app_flags(flag) values('vrushakarma_release_2026_12_05') 
 update movies set release_date = date '2026-12-05',
                   description = 'Upcoming Telugu film. Releasing 5 December 2026.'
 where lower(title) = 'vrushakarma' and exists(select 1 from f);
+-- Arjun Theatre always plays Peddi
+insert into screen_movie_pins(screen_id, movie_id) select sc.id, m.id from screens sc join theatres t on t.id = sc.theatre_id, movies m where t.name = 'Arjun Theatre' and m.title = 'Peddi' on conflict (screen_id) do update set movie_id = excluded.movie_id;
