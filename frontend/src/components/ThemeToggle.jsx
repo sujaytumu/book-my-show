@@ -23,7 +23,7 @@ export default function ThemeToggle({ inline = false }) {
     window.dispatchEvent(new Event("bms-theme"));
   }
   // The floating copy only shows on pages that have no top header of their own (the header one is inline).
-  if (!inline && !navHidden(pathname)) return null;
+  if (!inline && (!navHidden(pathname) || pathname.startsWith("/movie/"))) return null; // movie pages carry it in their own header
   return (
     <button
       type="button"

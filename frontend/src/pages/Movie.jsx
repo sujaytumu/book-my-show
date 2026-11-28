@@ -1,5 +1,6 @@
 // import { useEffect, useMemo, useState } from "react";
 import { thumb } from "../img";
+import ThemeToggle from "../components/ThemeToggle";
 import { goBack } from "../nav";
 // import { Link, useNavigate, useParams } from "react-router-dom";
 // import { api } from "../api";
@@ -856,6 +857,7 @@ export default function Movie() {
             <b>{movie.title}</b>
             {movie.duration_minutes ? <small>Movie runtime: {Math.floor(movie.duration_minutes / 60)}h {movie.duration_minutes % 60}m</small> : null}
           </div>
+          <ThemeToggle inline />
           {shows.length > 0 && (
             <>
               <button type="button" className="book-back bh-icon" onClick={() => setCineSearch((x) => !x)} aria-label="Search cinemas">
@@ -876,6 +878,7 @@ export default function Movie() {
           </svg>
         </button>
         <h1>{movie.title}</h1>
+        <ThemeToggle inline />
         <button type="button" onClick={shareMovie} aria-label="Share">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="18" cy="5" r="3" />
@@ -888,7 +891,8 @@ export default function Movie() {
       {shareMsg && <p className="share-msg mv-share-msg">{shareMsg}</p>}
 
       <div className="mv-hero" ref={heroRef}>
-        <img decoding="async" src={movie.poster_url} alt={movie.title} ref={(el) => el && landPoster(movie.id, el)} />
+        <img className="mv-hero-bg" aria-hidden="true" alt="" src={thumb(movie.poster_url, "w185")} />
+        <img className="mv-poster" decoding="async" fetchpriority="high" src={movie.poster_url} alt={movie.title} ref={(el) => el && landPoster(movie.id, el)} />
         {movie.trailer_key ? (
           <button type="button" className="mv-trailer" onClick={() => setTrailerOpen(true)}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -1008,7 +1012,7 @@ export default function Movie() {
                 <i>%</i>
                 <span>
                   <b>{o.description}</b>
-                  <small title={"Use code " + o.code}>Tap to view details</small>
+                  <small title={"Use code " + o.code}>Use code <u>{o.code}</u> · tap for details</small>
                 </span>
               </Link>
             ))}

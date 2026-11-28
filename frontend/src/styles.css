@@ -2186,3 +2186,58 @@ html,body{max-width:100%;overflow-x:clip;-webkit-text-size-adjust:100%;text-size
   .nsb-txt>b{font-size:13.5px}
   .nsb-txt small,.nsb em{font-size:12px}
 }
+
+/* =====================  Movie details page: cinematic hero + clean cards (light and dark)  ===================== */
+.movie-page .mv-bar .theme-btn,.movie-page .book-head .theme-btn{width:34px;height:34px;margin:0;font-size:16px;flex:none}
+body:has(.movie-page) .theme-fab{display:none}
+.movie-page{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+
+/* hero: the whole poster, sharp, over a blurred copy of itself */
+.movie-page .mv-hero{aspect-ratio:auto;height:min(94vw,390px);border-radius:22px;background:#0c0c10;box-shadow:0 10px 30px rgba(0,0,0,.22);isolation:isolate}
+.movie-page .mv-hero img.mv-hero-bg{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);top:auto;object-fit:cover;object-position:50% 30%;transform:none;filter:blur(26px) saturate(1.35) brightness(.62);opacity:1;z-index:0}
+.movie-page .mv-hero img.mv-poster{position:absolute;z-index:1;top:16px;bottom:56px;left:0;right:0;margin:0 auto;width:auto;height:calc(100% - 72px);max-width:78%;aspect-ratio:2/3;inset:16px 0 56px 0;object-fit:cover;object-position:50% 50%;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.1);transform:none;will-change:auto}
+.movie-page .mv-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.72));z-index:2;pointer-events:none}
+.movie-page .mv-trailer{z-index:4;left:auto;right:14px;top:auto;bottom:54px;transform:none;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(255,255,255,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.28);color:#fff}
+.movie-page .mv-strip{z-index:4;background:transparent;padding:0 0 15px;font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#fff}
+
+/* info block */
+.movie-page .mv-info{padding:18px 2px 4px}
+.movie-page .mv-info .rating-pill b{font-size:26px}
+.movie-page .mv-meta{font-size:13.5px;margin:2px 0 14px;letter-spacing:.1px}
+.movie-page .mv-info .mv-tags{gap:8px;margin:0 0 14px}
+.movie-page .mv-info .mv-tags span{padding:7px 13px;border-radius:999px;background:#eef0f5;color:#2a2c36;border:1px solid #e1e4ec;font-size:11.5px;font-weight:700}
+.movie-page .mv-desc{font-size:14px;line-height:1.6;-webkit-line-clamp:3;color:#4a4d58}
+html[data-theme=dark] .movie-page .mv-info .mv-tags span{background:#1c1e25;color:#e6e8ee;border:1px solid #2e313b}
+html[data-theme=dark] .movie-page .mv-desc{color:#b3b6c2}
+
+/* trending strip */
+.movie-page .trending-bar{margin:16px 0 8px;border:0;border-radius:14px;background:#eef3ff;box-shadow:inset 0 0 0 1px #d5e0fb}
+.movie-page .tb-tag{padding:11px 14px;font-size:12px;border-radius:14px 0 0 14px}
+.movie-page .tb-text{font-size:12px;padding:0 14px;color:#27304a}
+html[data-theme=dark] .movie-page .trending-bar{background:#161b2c;box-shadow:inset 0 0 0 1px #28304d}
+html[data-theme=dark] .movie-page .tb-text{color:#d6dcf0}
+
+/* offers */
+.movie-page .mv-offers{margin:22px 0 4px}
+.movie-page .mv-offers h2,.movie-page .cast-block h2{font-size:18px;font-weight:800;letter-spacing:-.2px}
+.movie-page .mv-offer{flex:0 0 80%;gap:14px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#fff6e3,#ffeccd);border:1px solid #f1d8a5}
+.movie-page .mv-offer i{width:44px;height:44px;border-radius:50%;background:#1e1e22;color:#ffc933;font-size:20px;display:flex;align-items:center;justify-content:center}
+.movie-page .mv-offer span{background:transparent;padding:0;border-radius:0;box-shadow:none;display:block;min-width:0;flex:1}
+.movie-page .mv-offer b{font-size:13.5px;color:#2b2112;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.movie-page .mv-offer small{display:block;margin-top:4px;font-size:11.5px;color:#7a6a45}
+.movie-page .mv-offer small u{text-decoration:none;font-weight:800;color:#b4531a}
+html[data-theme=dark] .movie-page .mv-offer{background:linear-gradient(135deg,#2b2314,#211b10);border:1px solid #4d3f22}
+html[data-theme=dark] .movie-page .mv-offer i{background:#ffc933;color:#241b05}
+html[data-theme=dark] .movie-page .mv-offer b{color:#f6ecd6}
+html[data-theme=dark] .movie-page .mv-offer small{color:#bba777}
+html[data-theme=dark] .movie-page .mv-offer small u{color:#ffb35c}
+
+/* price alert + interested cards */
+.movie-page .pa-card{margin:18px 0 12px;padding:16px;border-radius:18px}
+.movie-page .interest-card{margin:6px 0 12px;padding:14px;border-radius:18px;gap:14px}
+.movie-page .mv-extras{padding-bottom:6px}
+html[data-theme=dark] .movie-page .interest-card{background:linear-gradient(135deg,#17201b,#1d1a1c);box-shadow:inset 0 0 0 1px #2c3530}
+
+/* cast */
+.movie-page .cast-block{margin-top:22px}
+.movie-page .cast-avatar{border-radius:16px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
