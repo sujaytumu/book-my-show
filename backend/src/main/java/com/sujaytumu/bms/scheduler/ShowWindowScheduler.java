@@ -71,6 +71,7 @@ public class ShowWindowScheduler {
         step("retireCult", this::retireCult);
         step("removeClashingShows", this::removeClashingShows);
         step("topUpWindow", this::topUpWindow);
+        step("spaceOutShows", this::spaceOutShows);
         step("assignScreensByRatio", this::assignScreensByRatio);
         step("applyReleaseVariants", this::applyReleaseVariants);
         step("forceTwoD", this::forceTwoD);
@@ -170,6 +171,48 @@ public class ShowWindowScheduler {
         int fresh = db.update("insert into app_flags(flag) values('cult_removed_2026_11_15') on conflict do nothing");
         if (fresh == 0) return;
         db.update("update movies set active = false where lower(title) = 'cult'");
+    }
+
+    /**
+     * A single hall cannot start two shows 30 minutes apart, but the imported listings had such extras (13:00 next to 12:30,
+     * 19:00 next to 18:30 ...). For every hall with 7 or fewer shows a day, the shows that fit the usual 3-hour rhythm are
+     * kept (the start times that most halls use come first) and any other show closer than 2.5 hours to a kept one is
+     * removed. Only unbooked shows that start later than 3 hours from now are removed; halls with many shows a day are the
+     * collapsed multi-hall entries, which assignScreensByRatio already splits into lanes.
+     */
+    public void spaceOutShows() {
+        var rows = db.queryForList("""
+                select id, screen_id, show_date, start_time, free, freq from (
+                    select sh.id, sh.screen_id, sh.show_date, sh.start_time,
+                           ((sh.show_date + sh.start_time) > (now() at time zone 'Asia/Kolkata') + interval '3 hours'
+                            and not exists (select 1 from bookings b where b.show_id = sh.id and b.status in ('PENDING','CONFIRMED'))
+                            and not exists (select 1 from show_seats ss where ss.show_id = sh.id and ss.status <> 'AVAILABLE')) free,
+                           count(*) over (partition by sh.screen_id, sh.show_date) n,
+                           count(*) over (partition by sh.start_time) freq
+                    from shows sh
+                    join screens sc on sc.id = sh.screen_id
+                    join theatres t on t.id = sc.theatre_id and t.active = true
+                    where sh.show_date between (now() at time zone 'Asia/Kolkata')::date and (now() at time zone 'Asia/Kolkata')::date + 9
+                ) x where n between 2 and 7
+                """);
+        java.util.Map<String, java.util.List<java.util.Map<String, Object>>> byHall = new java.util.HashMap<>();
+        for (var r : rows) byHall.computeIfAbsent(r.get("screen_id") + "|" + r.get("show_date"), k -> new java.util.ArrayList<>()).add(r);
+        java.util.List<Object[]> drop = new java.util.ArrayList<>();
+        for (var hall : byHall.values()) {
+            // shows that cannot be removed first, then the start times most halls use, then the earlier time
+            hall.sort(java.util.Comparator
+                    .comparing((java.util.Map<String, Object> r) -> Boolean.TRUE.equals(r.get("free")))
+                    .thenComparing(r -> -((Number) r.get("freq")).longValue())
+                    .thenComparing(r -> r.get("start_time").toString()));
+            java.util.List<Integer> kept = new java.util.ArrayList<>();
+            for (var r : hall) {
+                int min = java.time.LocalTime.parse(r.get("start_time").toString()).toSecondOfDay() / 60;
+                boolean clash = kept.stream().anyMatch(k -> Math.abs(k - min) < 150);
+                if (!clash || !Boolean.TRUE.equals(r.get("free"))) kept.add(min);
+                else drop.add(new Object[] {((Number) r.get("id")).longValue()});
+            }
+        }
+        if (!drop.isEmpty()) db.batchUpdate("delete from shows where id = ?", drop);
     }
 
     /**
