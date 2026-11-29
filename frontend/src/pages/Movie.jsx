@@ -892,7 +892,7 @@ export default function Movie() {
 
       <div className="mv-hero" ref={heroRef}>
         <img className="mv-hero-bg" aria-hidden="true" alt="" src={thumb(movie.poster_url, "w185")} />
-        <img className="mv-poster" decoding="async" fetchpriority="high" src={movie.poster_url} alt={movie.title} ref={(el) => el && landPoster(movie.id, el)} />
+        <img className="mv-poster" decoding="async" fetchpriority="high" src={thumb(movie.poster_url)} alt={movie.title} ref={(el) => el && landPoster(movie.id, el)} />
         {movie.trailer_key ? (
           <button type="button" className="mv-trailer" onClick={() => setTrailerOpen(true)}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
